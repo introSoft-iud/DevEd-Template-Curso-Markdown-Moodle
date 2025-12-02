@@ -1,0 +1,26 @@
+name: CI/CD Pipeline
+
+on: [push, pull_request]
+
+jobs:
+    build:
+    runs-on: self-hosted
+    steps:
+        - uses: actions/checkout@v3
+
+        - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+        - name: Validar Markdown (CI)
+        run: mkdocs build --strict
+
+        - name: Generar HTML
+        run: mkdocs build
+
+        - name: Desplegar a Moodle (CD)
+        if: github.ref == 'refs/heads/main'
+        run: python deploy_to_moodle.py
+        env:
+            MOODLE_URL: ${{ secrets.MOODLE_URL }}
+            MOODLE_TOKEN: ${{ secrets.MOODLE_TOKEN }}
+            COURSE_ID: ${{ secrets.COURSE_ID }}
